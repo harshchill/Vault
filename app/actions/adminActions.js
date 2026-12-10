@@ -7,6 +7,7 @@ import Request from "@/models/request";
 import { getServerSession } from "next-auth";
 import { authoptions } from "@/app/api/auth/[...nextauth]/route";
 import { deleteSupabaseFile } from "@/lib/supabaseAdmin";
+import { sendPaperApprovalEmail } from "@/lib/sendPaperApprovalEmail";
 
 /**
  * Validates if the current user is an admin.
@@ -257,6 +258,11 @@ export async function deletePaper(paperId) {
   const paper = await Paper.findById(paperId).lean();
   if (!paper) throw new Error("Paper not found");
 
+  const isApproval = status === "approved" && paper.status === "pending";
+  const priorApprovedUploads = isApproval && paper.uploaderID
+    ? await Paper.countDocuments({ uploaderID: paper.uploaderID, status: "approved" })
+    : 0;
+
   if (paper.storageFileName) {
     const fileDelete = await deleteSupabaseFile(paper.storageFileName);
     if (!fileDelete.success) {
@@ -405,6 +411,11 @@ export async function approveRejectPaper(paperId, status) {
   }).lean();
 
   if (!updatedPaper) throw new Error("Paper not found");
+
+  if (isApproval && updatedPaper.uploaderID) {
+    const uploader = await User.findById(updatedPaper.uploaderID).lean();
+    await sendPaperApprovalEmail({ user: uploader, isFirstUpload: priorApprovedUploads === 0, paper: updatedPaper });
+  }
 
   return serializeDoc(updatedPaper);
 }

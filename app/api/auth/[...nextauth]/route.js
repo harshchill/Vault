@@ -116,7 +116,7 @@ export const authoptions = {
             });
           } catch (mailErr) {
             console.error("Failed to send welcome email:", mailErr);
-            // continue sign-in even if email fails
+            
           }
           // Use name from provider, fallback to email prefix if name not available
           const userName = user.name || user.email?.split("@")[0] || "User";

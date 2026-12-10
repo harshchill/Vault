@@ -4,6 +4,7 @@ import { isValidObjectId } from "mongoose";
 import connectDB from "@/db/connectDb";
 import Paper from "@/models/paper";
 import { User } from "@/models/user";
+import { sendPaperApprovalEmail } from "@/lib/sendPaperApprovalEmail";
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -563,14 +564,24 @@ export async function PATCH(request) {
       );
     }
 
-    const paper = await Paper.findByIdAndUpdate(
-      paperId,
-      { status: nextStatus },
-      { new: true }
-    );
+    const existingPaper = await Paper.findById(paperId);
+    if (!existingPaper) {
+      return NextResponse.json({ error: "Paper not found." }, { status: 404 });
+    }
+    const wasPending = existingPaper.status === "pending";
+    const isApproval = nextStatus === "approved" && wasPending;
+    const priorApprovedUploads = isApproval && existingPaper.uploaderID
+      ? await Paper.countDocuments({ uploaderID: existingPaper.uploaderID, status: "approved" })
+      : 0;
+    const paper = await Paper.findByIdAndUpdate(paperId, { status: nextStatus }, { new: true });
 
     if (!paper) {
       return NextResponse.json({ error: "Paper not found." }, { status: 404 });
+    }
+
+    if (isApproval && paper.uploaderID) {
+      const uploader = await User.findById(paper.uploaderID).lean();
+      await sendPaperApprovalEmail({ user: uploader, isFirstUpload: priorApprovedUploads === 0, paper });
     }
 
     return NextResponse.json(
