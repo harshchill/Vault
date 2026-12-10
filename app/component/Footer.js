@@ -23,7 +23,7 @@ export default function Footer() {
                 Redefining the way you access, organize, and study past semester papers. Built for speed, precision, and zero friction.
              </p>
              <div className="flex items-center gap-4">
-                <a href="#" className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:text-teal-400 hover:bg-slate-700 transition-colors">
+                <a href="https://github.com/harshchill/Vault" className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:text-teal-400 hover:bg-slate-700 transition-colors">
                    <FiGithub size={20} />
                 </a>
                 <a href="#" className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:text-teal-400 hover:bg-slate-700 transition-colors">
@@ -46,6 +46,7 @@ export default function Footer() {
              <ul className="space-y-4 text-sm font-medium">
                <li><Link href="/terms" className="hover:text-teal-400 transition-colors">Terms of Service</Link></li>
                <li><Link href="/privacy" className="hover:text-teal-400 transition-colors">Privacy Policy</Link></li>
+               <li><Link href="/contact" className="hover:text-teal-400 transition-colors">Contact Us &amp; Feedback</Link></li>
                <li>
                  <a
                    href="mailto:support@paper-vault.app"
